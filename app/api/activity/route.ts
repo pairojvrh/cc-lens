@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { readStatsCache, readAllSessionMeta } from '@/lib/claude-reader'
+import { readStatsCache, getSessions } from '@/lib/claude-reader'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +34,7 @@ function computeStreaks(dates: Set<string>): { current: number; longest: number 
 }
 
 export async function GET() {
-  const [stats, sessions] = await Promise.all([readStatsCache(), readAllSessionMeta()])
+  const [stats, sessions] = await Promise.all([readStatsCache(), getSessions()])
 
   // Day-of-week counts from session timestamps
   const dowCounts: number[] = [0, 0, 0, 0, 0, 0, 0] // Sun=0..Sat=6
