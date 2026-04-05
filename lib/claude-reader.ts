@@ -564,24 +564,23 @@ export async function readMemories(): Promise<MemoryEntry[]> {
 
 export async function getClaudeStorageBytes(): Promise<number> {
   async function dirSize(dirPath: string): Promise<number> {
-    let total = 0
     try {
       const entries = await fs.readdir(dirPath, { withFileTypes: true })
-      await Promise.all(
+      const sizes = await Promise.all(
         entries.map(async e => {
           const full = path.join(dirPath, e.name)
           if (e.isDirectory()) {
-            total += await dirSize(full)
+            return dirSize(full)
           } else {
             try {
               const stat = await fs.stat(full)
-              total += stat.size
-            } catch { /* skip */ }
+              return stat.size
+            } catch { return 0 }
           }
         })
       )
-    } catch { /* skip inaccessible dirs */ }
-    return total
+      return sizes.reduce((a, b) => a + b, 0)
+    } catch { return 0 }
   }
   return dirSize(CLAUDE_DIR)
 }
